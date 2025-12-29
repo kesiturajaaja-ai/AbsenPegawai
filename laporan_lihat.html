@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Harian Pegawai</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f2f2;
+  padding:15px;
+}
+.box{
+  background:#fff;
+  max-width:500px;
+  margin:auto;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+h3{text-align:center;}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  font-size:16px;
+  border:none;
+  border-radius:5px;
+  background:#2c3e50;
+  color:#fff;
+  cursor:pointer;
+}
+button:active{background:#1a252f;}
+.logout{
+  background:#e74c3c;
+}
+.info{
+  margin-top:10px;
+  font-weight:bold;
+  text-align:center;
+}
+.laporan-item{
+  border:1px solid #ccc;
+  border-radius:8px;
+  padding:10px;
+  margin-top:10px;
+}
+a{
+  color:#2980b9;
+  text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h3>Laporan Harian Saya</h3>
+<div id="pegawai"></div>
+<hr>
+
+<div id="laporanList"></div>
+
+<button class="logout" onclick="logout()">🚪 Logout</button>
+
+<div class="info" id="info"></div>
+</div>
+
+<script>
+const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbwmcytO3j8DVdzYHG9TCAcLqudEhyyPt0SGyB7OwMjw5u8u4uQeN06HDGWqy42zSoS1/exec";
+
+const nip = localStorage.getItem("nip");
+const nama = localStorage.getItem("nama");
+const jabatan = localStorage.getItem("jabatan");
+
+if(!nip){
+  window.location.href = "login.html";
+}
+
+document.getElementById("pegawai").innerHTML = `<b>${nama}</b><br>${jabatan}`;
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+// Ambil laporan hari ini
+function loadLaporan(){
+  const today = new Date().toLocaleDateString("id-ID");
+  fetch(URL_WEB_APP+"?get_laporan=true&nip="+nip+"&tanggal="+today)
+  .then(res=>res.json())
+  .then(data=>{
+    const list = document.getElementById("laporanList");
+    list.innerHTML = "";
+    if(data.length===0){
+      list.innerHTML = "<p>Belum ada laporan hari ini</p>";
+      return;
+    }
+    data.forEach(item=>{
+      const div = document.createElement("div");
+      div.className="laporan-item";
+      div.innerHTML = `
+        <b>${item.tanggal}</b><br>
+        ${item.kegiatan}<br>
+        <a href="${item.bukti}" target="_blank">📎 Lihat Bukti</a>
+      `;
+      list.appendChild(div);
+    });
+  })
+  .catch(()=>{
+    document.getElementById("info").innerHTML = "❌ Gagal memuat laporan";
+  });
+}
+
+loadLaporan();
+</script>
+
+</body>
+</html>

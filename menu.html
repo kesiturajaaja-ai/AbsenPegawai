@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Utama Pegawai</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f2f2;
+  padding:20px;
+}
+.box{
+  background:#fff;
+  max-width:400px;
+  margin:auto;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.1);
+  text-align:center;
+}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:15px;
+  font-size:18px;
+  border:none;
+  border-radius:5px;
+  background:#2c3e50;
+  color:#fff;
+  cursor:pointer;
+}
+button:active{background:#1a252f;}
+.logout{
+  background:#e74c3c;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Selamat Datang</h2>
+<div id="pegawai"></div>
+<hr>
+
+<button onclick="gotoAbsen()">🟢 Absen</button>
+<button onclick="gotoLaporan()">📄 Laporan Harian</button>
+<button class="logout" onclick="logout()">🚪 Logout</button>
+
+</div>
+
+<script>
+// Ambil data login
+const nama = localStorage.getItem("nama");
+const jabatan = localStorage.getItem("jabatan");
+
+if(!nama){
+  window.location.href = "login.html";
+}
+
+document.getElementById("pegawai").innerHTML = `<b>${nama}</b><br>${jabatan}`;
+
+// Fungsi tombol
+function gotoAbsen(){
+  window.location.href = "absen.html";
+}
+
+function gotoLaporan(){
+  window.location.href = "laporan.html"; // buat halaman laporan
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

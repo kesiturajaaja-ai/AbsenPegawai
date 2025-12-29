@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Absensi Pegawai</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f2f2;
+  padding:20px;
+}
+.box{
+  background:#ffffff;
+  max-width:360px;
+  margin:auto;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.1);
+  text-align:center;
+}
+input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  font-size:16px;
+  background:#2c3e50;
+  color:#fff;
+  border:none;
+  border-radius:5px;
+}
+button:active{
+  background:#1a252f;
+}
+.info{
+  margin-top:15px;
+  font-weight:bold;
+}
+.footer{
+  margin-top:20px;
+  font-size:12px;
+  color:#777;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <!-- HEADER -->
+  <img src="logo.png" width="80"><br>
+  <b>ABSENSI PEGAWAI</b><br>
+  KANTOR KECAMATAN SITURAJA
+  <hr>
+
+  <!-- FORM LOGIN -->
+  <input type="text" id="nip" placeholder="NIP / NIK" autocomplete="off">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="login()">LOGIN</button>
+
+  <div class="info" id="info"></div>
+</div>
+
+<div class="footer">
+  © Sistem Absensi Kecamatan
+</div>
+
+<script>
+const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbwmcytO3j8DVdzYHG9TCAcLqudEhyyPt0SGyB7OwMjw5u8u4uQeN06HDGWqy42zSoS1/exec";
+
+function login(){
+  const nip = document.getElementById("nip").value;
+  const password = document.getElementById("password").value;
+  const info = document.getElementById("info");
+
+  if(nip === "" || password === ""){
+    info.innerHTML = "❌ NIP dan Password wajib diisi";
+    return;
+  }
+
+  info.innerHTML = "⏳ Memproses login...";
+
+  fetch(URL_WEB_APP,{
+    method:"POST",
+    body:JSON.stringify({
+      action:"login",
+      nip:nip,
+      password:password
+    })
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.status === "success"){
+      localStorage.setItem("nip", nip);
+      localStorage.setItem("nama", data.nama);
+      localStorage.setItem("jabatan", data.jabatan);
+      window.location.href = "menu.html";
+    }else{
+      info.innerHTML = "❌ NIP atau Password salah";
+    }
+  })
+  .catch(()=>{
+    info.innerHTML = "❌ Koneksi bermasalah";
+  });
+}
+</script>
+
+</body>
+</html>

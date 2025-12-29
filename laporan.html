@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Harian Pegawai</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f2f2;
+  padding:15px;
+}
+.box{
+  background:#fff;
+  max-width:500px;
+  margin:auto;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+h3{text-align:center;}
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  font-size:16px;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  font-size:16px;
+  border:none;
+  border-radius:5px;
+  background:#2c3e50;
+  color:#fff;
+}
+button:active{background:#1a252f;}
+.logout{
+  background:#e74c3c;
+}
+.info{
+  margin-top:10px;
+  font-weight:bold;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h3>Laporan Kegiatan Harian</h3>
+<div id="pegawai"></div>
+<hr>
+
+<label>Kegiatan:</label>
+<textarea id="kegiatan" placeholder="Tuliskan kegiatan hari ini..." rows="4"></textarea>
+
+<label>Bukti Dukung (Foto / Dokumen):</label>
+<input type="file" id="bukti">
+
+<button onclick="kirimLaporan()">📤 Kirim Laporan</button>
+<button class="logout" onclick="logout()">🚪 Logout</button>
+
+<div class="info" id="info"></div>
+</div>
+
+<script>
+const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbwmcytO3j8DVdzYHG9TCAcLqudEhyyPt0SGyB7OwMjw5u8u4uQeN06HDGWqy42zSoS1/exec";
+
+const nip = localStorage.getItem("nip");
+const nama = localStorage.getItem("nama");
+const jabatan = localStorage.getItem("jabatan");
+
+if(!nip){
+  window.location.href = "login.html";
+}
+
+document.getElementById("pegawai").innerHTML = `<b>${nama}</b><br>${jabatan}`;
+
+// Logout
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+// Kirim laporan
+function kirimLaporan(){
+  const kegiatan = document.getElementById("kegiatan").value;
+  const file = document.getElementById("bukti").files[0];
+  const info = document.getElementById("info");
+
+  if(!kegiatan){
+    info.innerHTML = "❌ Kegiatan harus diisi";
+    return;
+  }
+
+  if(!file){
+    info.innerHTML = "❌ Harap upload bukti dukung";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const fileData = e.target.result; // base64
+
+    const data = {
+      action: "laporan_harian",
+      nip: nip,
+      nama: nama,
+      jabatan: jabatan,
+      tanggal: new Date().toLocaleDateString("id-ID"),
+      kegiatan: kegiatan,
+      bukti: fileData,
+      filename: file.name
+    };
+
+    fetch(URL_WEB_APP,{
+      method:"POST",
+      body:JSON.stringify(data)
+    })
+    .then(res=>res.json())
+    .then(res=>{
+      info.innerHTML = res.status==="success" ? "✅ Laporan berhasil dikirim" : "❌ Gagal mengirim laporan";
+      if(res.status==="success"){
+        document.getElementById("kegiatan").value="";
+        document.getElementById("bukti").value="";
+      }
+    })
+    .catch(()=>{
+      info.innerHTML = "❌ Koneksi bermasalah";
+    });
+  };
+  reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>

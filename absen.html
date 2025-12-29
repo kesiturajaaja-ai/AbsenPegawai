@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absen Pegawai</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f2f2;
+  padding:15px;
+}
+.box{
+  background:#fff;
+  max-width:400px;
+  margin:auto;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+h3{text-align:center;}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  font-size:16px;
+  border:none;
+  border-radius:5px;
+  background:#2c3e50;
+  color:#fff;
+}
+button:active{background:#1a252f;}
+.info{
+  margin-top:10px;
+  font-weight:bold;
+  text-align:center;
+}
+video, canvas{
+  width:100%;
+  border-radius:10px;
+  margin-top:10px;
+}
+.logout{
+  background:#e74c3c;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h3>ABSENSI PEGAWAI</h3>
+<div id="pegawai"></div>
+
+<video id="video" autoplay></video>
+<canvas id="canvas" style="display:none;"></canvas>
+
+<button onclick="ambilFoto()">📸 Ambil Foto</button>
+<button onclick="absenMasuk()">🟢 Absen Masuk</button>
+<button onclick="absenPulang()">🔵 Absen Pulang</button>
+<button class="logout" onclick="logout()">🚪 Logout</button>
+
+<div class="info" id="info"></div>
+</div>
+
+<script>
+const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbwmcytO3j8DVdzYHG9TCAcLqudEhyyPt0SGyB7OwMjw5u8u4uQeN06HDGWqy42zSoS1/exec";
+
+// Lokasi Kantor
+const kantorLat = -6.840327;
+const kantorLong = 108.018162;
+const radiusMeter = 150;
+
+// Ambil data pegawai
+const nip = localStorage.getItem("nip");
+const nama = localStorage.getItem("nama");
+const jabatan = localStorage.getItem("jabatan");
+
+if(!nip){
+  window.location.href = "login.html";
+}
+
+document.getElementById("pegawai").innerHTML =
+  `<b>${nama}</b><br>${jabatan}<hr>`;
+
+let fotoBase64 = "";
+let currentLat = "";
+let currentLong = "";
+
+// Kamera
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=> document.getElementById("video").srcObject = stream);
+
+// Ambil foto
+function ambilFoto(){
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  fotoBase64 = canvas.toDataURL("image/jpeg");
+  document.getElementById("info").innerHTML = "✅ Foto berhasil diambil";
+}
+
+// Ambil lokasi
+function ambilLokasi(callback){
+  navigator.geolocation.getCurrentPosition(pos=>{
+    currentLat = pos.coords.latitude;
+    currentLong = pos.coords.longitude;
+
+    const jarak = hitungJarak(currentLat,currentLong,kantorLat,kantorLong);
+    if(jarak > radiusMeter){
+      document.getElementById("info").innerHTML = "❌ Anda berada di luar area kantor";
+      return;
+    }
+    callback();
+  });
+}
+
+// Hitung jarak (Haversine)
+function hitungJarak(lat1,lon1,lat2,lon2){
+  const R = 6371000;
+  const dLat = (lat2-lat1)*Math.PI/180;
+  const dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+// Kirim Absen
+function kirimAbsen(tipe){
+  const now = new Date();
+  fetch(URL_WEB_APP,{
+    method:"POST",
+    body:JSON.stringify({
+      nip:nip,
+      nama:nama,
+      jabatan:jabatan,
+      tanggal: now.toLocaleDateString("id-ID"),
+      jamMasuk: tipe==="MASUK" ? now.toLocaleTimeString("id-ID") : "",
+      jamPulang: tipe==="PULANG" ? now.toLocaleTimeString("id-ID") : "",
+      lat: currentLat,
+      long: currentLong,
+      foto: fotoBase64,
+      keterangan: tipe
+    })
+  })
+  .then(res=>res.json())
+  .then(()=>{
+    document.getElementById("info").innerHTML = "✅ Absen "+tipe+" berhasil";
+  });
+}
+
+// Absen Masuk
+function absenMasuk(){
+  if(!fotoBase64){
+    alert("Ambil foto terlebih dahulu");
+    return;
+  }
+  ambilLokasi(()=> kirimAbsen("MASUK"));
+}
+
+// Absen Pulang
+function absenPulang(){
+  if(!fotoBase64){
+    alert("Ambil foto terlebih dahulu");
+    return;
+  }
+  ambilLokasi(()=> kirimAbsen("PULANG"));
+}
+
+// Logout
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>
